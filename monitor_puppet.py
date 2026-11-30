@@ -82,7 +82,10 @@ def save_seen(items: set):
 def fetch(url: str) -> BeautifulSoup:
     response = requests.get(url, headers=HEADERS, timeout=20)
     response.raise_for_status()
-    return BeautifulSoup(response.text, "html.parser")
+    # Сервер не указывает charset в Content-Type, и requests тогда считает
+    # страницу ISO-8859-1 (кириллица превращается в «ÐÐ°...»). Отдаём байты:
+    # BeautifulSoup сам возьмёт кодировку из <meta charset="utf-8">.
+    return BeautifulSoup(response.content, "html.parser")
 
 
 def parse_old_page(soup: BeautifulSoup) -> list[dict]:
